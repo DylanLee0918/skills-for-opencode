@@ -2,7 +2,7 @@
   "name": "skills-for-opencode",
   "version": "1.0.0",
   "private": true,
-  "description": "Curated OpenCode agents, skills, and commands for React/Vite + NestJS/Prisma workflows",
+  "description": "Curated OpenCode agents, skills, and commands for React/Vite + NestJS/Prisma workflows, including system design and ADRs",
   "type": "module",
   "scripts": {
     "validate": "node scripts/validate.mjs",

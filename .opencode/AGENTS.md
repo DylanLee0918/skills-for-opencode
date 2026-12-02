@@ -76,6 +76,7 @@ Use subagents proactively when the task matches:
 
 | Task | Agent |
 | --- | --- |
+| High-level design, scaling, reliability, or cross-cutting architecture | `architect` |
 | New feature, refactor, or migration with unknowns | `planner` |
 | React/Vite UI implementation | `frontend-developer` |
 | NestJS/Prisma/API implementation | `backend-developer` |
@@ -91,11 +92,12 @@ Run independent reviews in parallel when possible. Do not ask a subagent to redo
 
 1. **Identify the repo(s).** Frontend, backend, or both? Read both sides of the contract for a full-stack change.
 2. **Explore** — identify the real entry points, data flow, conventions, and commands. Use `rg`/glob rather than guessing.
-3. **Plan** — state acceptance criteria, affected files, API/data contracts, test plan, and risks. Ask before expanding scope.
-4. **Backend first for contract changes** — update DTOs, endpoint, error shape, and tests; then update the frontend client.
-5. **Test** — unit tests for logic, integration tests for API/database boundaries, E2E for critical flows where configured.
-6. **Review** — run `code-reviewer` (and `security-reviewer` when relevant). Fix CRITICAL and HIGH findings.
-7. **Ship** — run the quality gate for each changed repo, summarize, and use a Conventional Commit message.
+3. **Design for large changes** — for a new service, scaling work, data-ownership change, or cross-repo architecture, use the `architect` agent or `/design`. Record significant decisions as ADRs. Otherwise skip to planning.
+4. **Plan** — state acceptance criteria, affected files, API/data contracts, test plan, and risks. Ask before expanding scope.
+5. **Backend first for contract changes** — update DTOs, endpoint, error shape, and tests; then update the frontend client.
+6. **Test** — unit tests for logic, integration tests for API/database boundaries, E2E for critical flows where configured.
+7. **Review** — run `code-reviewer` (and `security-reviewer` when relevant). Fix CRITICAL and HIGH findings.
+8. **Ship** — run the quality gate for each changed repo, summarize, and use a Conventional Commit message.
 
 ## Definition of Done
 
@@ -106,6 +108,7 @@ Run independent reviews in parallel when possible. Do not ask a subagent to redo
 - [ ] New behavior has tests when the project supports tests; bug fixes have a regression test.
 - [ ] REST contract changes are reflected in both frontend and backend.
 - [ ] CORS/auth/error handling verified across the two origins.
+- [ ] Significant architecture decisions have an ADR.
 - [ ] No secrets, credentials, or personal data added to source or logs.
 - [ ] Authorization is enforced server-side, not only in the UI.
 - [ ] No unrelated files or generated artifacts changed.
@@ -114,6 +117,7 @@ Run independent reviews in parallel when possible. Do not ask a subagent to redo
 
 | Command | Purpose |
 | --- | --- |
+| `/design` | Produce a system design document and ADR-ready decisions |
 | `/plan` | Produce an implementation plan without editing files |
 | `/feature` | Plan and implement a full-stack feature end to end |
 | `/review` | Review the current changes for correctness and maintainability |

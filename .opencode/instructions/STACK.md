@@ -55,6 +55,21 @@ Before running commands, determine which project you are in:
 
 Run scripts from that repo's root. Do not run `yarn build` in the wrong project and assume it covers both.
 
+## Architecture Defaults
+
+- Frontend and backend are separate repos connected by REST.
+- Start with a **modular monolith**; extract a service only for proven scaling, ownership, compliance, or failure-isolation needs.
+- PostgreSQL is the source of truth. Add Redis only for a measured cache, rate limit, or queue need.
+- Use BullMQ or the project's existing runner for background jobs.
+- Use S3-compatible object storage and signed URLs for user files.
+- Keep API instances stateless so they can scale horizontally.
+- Migrations are backward compatible: expand, backfill, switch, then contract.
+- Design logs, metrics, traces, health checks, and alerts with the feature, not after the incident.
+- Record significant decisions in `docs/adr/` with the `architecture-decision-records` skill.
+- Use the `architect` agent and `system-design` skill for new services, scaling, data ownership, or cross-repo architecture.
+
+The default scale path is: query/index fixes → caching → connection pooling → read replicas → background workers → horizontal API scaling → partitioning/archival → service extraction. Each step needs a measurement and a trigger.
+
 ## Frontend Conventions
 
 ### Three Frontend Shapes

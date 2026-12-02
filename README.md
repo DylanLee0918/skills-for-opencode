@@ -1,16 +1,17 @@
 # Skills for OpenCode
 
-A curated OpenCode V2 setup for a **React 19 + Vite + TypeScript** frontend and a **NestJS + Prisma v6 + PostgreSQL** backend, where the two run as **separate projects connected by a RESTful API**.
+A curated OpenCode V2 setup for a **React 19 + Vite + TypeScript** frontend and a **NestJS + Prisma v6 + PostgreSQL** backend, where the two run as **separate projects connected by a RESTful API**. It covers both application implementation and high-level system design.
 
-It gives you 8 focused agents, 13 skills, 7 slash commands, shared project instructions, and a zero-dependency installer and validator. The mechanics follow the `.opencode` conventions used by [SkillsForOpenCode](https://github.com/tusharkrbarman/SkillsForOpenCode), rebuilt for OpenCode V2's native `agents`, `skills`, and `commands` layout.
+It gives you 9 focused agents, 15 skills, 8 slash commands, shared project instructions, and a zero-dependency installer and validator. The mechanics follow the `.opencode` conventions used by [SkillsForOpenCode](https://github.com/tusharkrbarman/SkillsForOpenCode), rebuilt for OpenCode V2's native `agents`, `skills`, and `commands` layout.
 
 ## Why This Kit
 
-- **Small by design.** Eight agents cover the workflow instead of forty-eight. Skills load only when relevant, keeping context lean.
+- **Small by design.** Nine agents cover the workflow instead of forty-eight. Skills load only when relevant, keeping context lean.
 - **Two-repo aware.** Frontend and backend are separate repos. The kit checks which repo you are in, updates the REST contract on both sides, and runs the right commands for each.
 - **Matches your frontend patterns.** It understands the portfolio-style shape (Tailwind + styled-components theme + framer-motion), the small-app Zustand shape, and the large-app Redux/Saga shape (MUI + Redux Toolkit + redux-saga).
 - **Stack-specific.** React 19, Vite, Tailwind, MUI, NestJS, Prisma v6, and PostgreSQL instead of generic advice.
-- **Enforced workflow.** Plan, implement, test, review, and ship are explicit steps with commands.
+- **System design included.** An `architect` agent, `/design` command, `system-design` skill, and ADR workflow cover boundaries, scaling, reliability, observability, deployment, and cost.
+- **Enforced workflow.** Design, plan, implement, test, review, and ship are explicit steps with commands.
 - **Portable.** Drop `.opencode` into any project, or install globally.
 - **Validated.** `yarn validate` checks config, agent permissions, skill IDs, and command-to-agent references.
 
@@ -80,6 +81,7 @@ opencode
 Then try:
 
 ```text
+/design Add team invitations with email delivery and role selection
 /plan Add team invitations with email delivery and role selection
 /feature Add a task filter bar to the project board
 /review
@@ -144,9 +146,9 @@ Start OpenCode from the project root so the relative instruction paths resolve.
   AGENTS.md              Core workflow, repo detection, conventions, guardrails
   instructions/
     STACK.md             Two-repo model, portfolio/Zustand/Redux patterns, backend contract
-  agents/                8 Markdown agents
-  skills/                13 SKILL.md skills
-  commands/              7 slash commands
+  agents/                9 Markdown agents
+  skills/                15 SKILL.md skills
+  commands/              8 slash commands
 scripts/
   install.mjs            Portable installer
   validate.mjs           Zero-dependency validator
@@ -158,6 +160,7 @@ docs/
 
 | Agent | Mode | Use it for |
 | --- | --- | --- |
+| `architect` | subagent, read-only | System design, boundaries, scaling, reliability, observability, ADR-ready decisions |
 | `planner` | subagent, read-only | Feature plans, refactors, migrations, risk discovery |
 | `frontend-developer` | all | React 19/Vite implementation for portfolio, Zustand, and Redux/Saga apps |
 | `backend-developer` | all | NestJS/Prisma/PostgreSQL implementation |
@@ -180,6 +183,8 @@ Read-only agents deny edits and restrict shell to inspection commands. `database
 | `backend-nestjs` | Modules, controllers, services, DTOs, guards, filters, CORS, config |
 | `prisma-postgres` | Schema design, migrations, indexes, transactions, raw SQL |
 | `api-contract` | REST design, status codes, envelopes, pagination, idempotency, separate repos |
+| `system-design` | Requirements, boundaries, data ownership, scaling, reliability, observability, deployment, cost |
+| `architecture-decision-records` | ADR trigger, template, status lifecycle, review, and examples |
 | `testing-vitest-playwright` | Vitest/RTL frontend, Jest/Supertest backend, Playwright E2E, coverage |
 | `typescript-standards` | Strict types, boundary validation, unions, errors |
 | `web-security` | OWASP, auth, tenancy, validation, secrets, headers, CSRF |
@@ -191,6 +196,7 @@ Read-only agents deny edits and restrict shell to inspection commands. `database
 
 | Command | Agent | Purpose |
 | --- | --- | --- |
+| `/design` | `architect` | Produce a system design document and ADR-ready decisions |
 | `/plan` | `planner` | Produce a plan without editing files |
 | `/feature` | `build` | Plan and implement a full-stack feature across both repos |
 | `/review` | `code-reviewer` | Review the current diff |
@@ -200,6 +206,14 @@ Read-only agents deny edits and restrict shell to inspection commands. `database
 | `/ship` | `build` | Run the pre-merge quality gate and draft the commit |
 
 ## How the Patterns Are Applied
+
+### System design
+
+- `/design` routes to the read-only `architect` agent.
+- The `system-design` skill covers requirements, context, component boundaries, data ownership, API/async design, scaling, reliability, observability, security, deployment, and cost.
+- The default is a modular monolith with separate frontend/backend repos, PostgreSQL as the source of truth, Redis only when measured, BullMQ for jobs, and object storage for files.
+- The `architecture-decision-records` skill records significant decisions in `docs/adr/` with a stable template.
+- The agent is instructed not to recommend microservices, Kafka, Kubernetes, or a cache without a concrete requirement.
 
 ### Portfolio-style frontend
 
@@ -320,18 +334,19 @@ The kit asks before touching `.env` files, pushing, hard-resetting, or cleaning,
 ## Recommended Workflow
 
 ```text
-/plan  ──▶  /feature  ──▶  /test  ──▶  /review  ──▶  /ship
-             │              │            │
-             └── /db ───────┘            └── security-reviewer
-                    │
-                    └── /fix when something breaks
+/design ──▶ /plan  ──▶  /feature  ──▶  /test  ──▶  /review  ──▶  /ship
+ (large)      │              │            │
+              └── /db ───────┘            └── security-reviewer
+                     │
+                     └── /fix when something breaks
 ```
 
-1. **Plan** the change and surface unknowns. Identify whether it touches the frontend repo, the backend repo, or both.
-2. **Implement** the backend contract first, then the frontend that consumes it.
-3. **Test** behavior, including the regression case.
-4. **Review** the diff; run security and database reviews when relevant.
-5. **Ship** through the quality gate in each changed repo with a Conventional Commit.
+1. **Design** large or cross-cutting changes with `/design`; record significant decisions as ADRs.
+2. **Plan** the change and surface unknowns. Identify whether it touches the frontend repo, the backend repo, or both.
+3. **Implement** the backend contract first, then the frontend that consumes it.
+4. **Test** behavior, including the regression case.
+5. **Review** the diff; run security and database reviews when relevant.
+6. **Ship** through the quality gate in each changed repo with a Conventional Commit.
 
 ## Customization
 
@@ -433,6 +448,7 @@ It differs deliberately:
 - Is curated for one workflow instead of covering every language and domain.
 - Assumes separate frontend and backend repos connected by REST.
 - Understands the portfolio, Zustand (small app), and Redux/Saga (large app) frontend shapes.
+- Adds system design and ADR coverage on top of implementation workflows.
 - Fixes the source repo's config bug where commands were nested under `agent` and never registered.
 - Adds an installer and a validator.
 - Keeps hooks optional: quality checks run through `/ship` instead of hidden automation.

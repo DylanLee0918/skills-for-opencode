@@ -38,10 +38,11 @@ Frontend repo (React + Vite)  ── REST/JSON ──▶  Backend repo (NestJS +
 OpenCode runs in one repo at a time. The kit teaches it to:
 
 1. Notice which repo it is in.
-2. Read the REST contract before changing code.
-3. Use the frontend pattern that repo already follows.
-4. Run the commands that repo actually has.
-5. Update both sides when the contract changes.
+2. Design large or cross-cutting changes before writing code.
+3. Read the REST contract before changing code.
+4. Use the frontend pattern that repo already follows.
+5. Run the commands that repo actually has.
+6. Update both sides when the contract changes.
 
 ## Folder Map
 
@@ -52,7 +53,7 @@ OpenCode runs in one repo at a time. The kit teaches it to:
   instructions/STACK.md  Detailed frontend/backend conventions
   agents/              Specialists the main agent can launch
   skills/              Reference knowledge loaded only when needed
-  commands/            Slash commands such as /plan and /ship
+  commands/            Slash commands such as /design, /plan, and /ship
 scripts/
   install.mjs          Copies the kit into a project or global config
   validate.mjs         Checks the kit's structure and frontmatter
@@ -79,6 +80,22 @@ A good rule of thumb:
 - If it changes *who* is working, it is an **agent**.
 - If it is *knowledge* the worker reads, it is a **skill**.
 - If it is a *repeatable request* you type, it is a **command**.
+
+## System Design
+
+Use `/design` when the change is architectural: a new service, a scaling problem, data ownership, a new integration, or a cross-repo decision.
+
+- `/design` routes to the read-only `architect` agent.
+- The `system-design` skill covers requirements, context, boundaries, data ownership, API/async design, scaling, reliability, observability, security, deployment, and cost.
+- The `architecture-decision-records` skill records significant decisions in `docs/adr/`.
+- The default is a modular monolith with separate frontend/backend repos, PostgreSQL as the source of truth, Redis only when measured, BullMQ for jobs, and object storage for files.
+- The architect is told not to recommend microservices, Kafka, Kubernetes, or a cache without a concrete requirement.
+
+Example request:
+
+```text
+/design Add team invitations with email delivery, role selection, and a 10,000-user growth target. Compare a modular monolith with a separate notification service.
+```
 
 ## Portfolio-Style Frontend
 
@@ -345,6 +362,11 @@ Edit `AGENTS.md` and `STACK.md` first. Then update the agent prompts and the ski
 - Exposing a server secret through `VITE_*`.
 - CORS `*` with credentials.
 - Editing an applied Prisma migration.
+- Choosing microservices, Kafka, Kubernetes, or a cache before a measured need.
+- Adding a queue without idempotency, retries, and a dead-letter path.
+- Making a significant architecture decision without an ADR.
+- Shipping without health checks, logs, metrics, or alerts.
+- Enforcing multi-tenancy only in the UI.
 
 ## Verification
 
