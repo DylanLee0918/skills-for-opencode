@@ -5,7 +5,7 @@ description: "Practical testing strategy for React/Vite and NestJS using the rep
 
 # Testing with Vitest, Jest, and Playwright
 
-Use this skill when adding tests, repairing a suite, or deciding what to test.
+Use this skill when adding tests, repairing a suite, or deciding what to test. For initial configuration and scripts, load the `test-setup` skill.
 
 ## Runner Selection
 

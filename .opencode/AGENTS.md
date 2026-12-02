@@ -70,6 +70,17 @@ Run `package.json` scripts from that repo's root. A full-stack change usually to
 
 If a project uses a different library (Vuex, Pinia, Jotai, Zod, Drizzle, etc.), follow the project and use these defaults only as fallback.
 
+### Delivery and Operations
+
+- Adding or repairing tests? Load `test-setup`; use `e2e-runner`/`/e2e` for Playwright.
+- Changing CI, migrations, or release steps? Load `ci-cd`.
+- Changing hosting, containers, or release order? Load `deployment`.
+- Adding logs, metrics, traces, health checks, or alerts? Load `observability`.
+- Adding login, sessions, roles, or tenant access? Load `auth`.
+- Adding env vars or a new integration? Load `env-config`.
+- Keep auth and tenant checks server-side; never trust the client.
+- Keep CI green for the repo you changed.
+
 ## Agent Routing
 
 Use subagents proactively when the task matches:
@@ -82,6 +93,7 @@ Use subagents proactively when the task matches:
 | NestJS/Prisma/API implementation | `backend-developer` |
 | Code just written or changed | `code-reviewer` |
 | New behavior or bug fix that needs tests | `test-engineer` |
+| Playwright E2E coverage for a critical journey | `e2e-runner` |
 | Build, type, or test failure | `debugger` |
 | Auth, input handling, secrets, or sensitive data | `security-reviewer` |
 | Prisma schema, migration, index, or slow query | `database-reviewer` |
@@ -109,6 +121,7 @@ Run independent reviews in parallel when possible. Do not ask a subagent to redo
 - [ ] REST contract changes are reflected in both frontend and backend.
 - [ ] CORS/auth/error handling verified across the two origins.
 - [ ] Significant architecture decisions have an ADR.
+- [ ] CI still passes when commands, env vars, or migrations changed.
 - [ ] No secrets, credentials, or personal data added to source or logs.
 - [ ] Authorization is enforced server-side, not only in the UI.
 - [ ] No unrelated files or generated artifacts changed.
@@ -119,6 +132,7 @@ Run independent reviews in parallel when possible. Do not ask a subagent to redo
 | --- | --- |
 | `/design` | Produce a system design document and ADR-ready decisions |
 | `/plan` | Produce an implementation plan without editing files |
+| `/e2e` | Add or repair Playwright E2E coverage |
 | `/feature` | Plan and implement a full-stack feature end to end |
 | `/review` | Review the current changes for correctness and maintainability |
 | `/test` | Add or repair tests and run the relevant suite |

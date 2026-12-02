@@ -70,6 +70,16 @@ Run scripts from that repo's root. Do not run `yarn build` in the wrong project 
 
 The default scale path is: query/index fixes → caching → connection pooling → read replicas → background workers → horizontal API scaling → partitioning/archival → service extraction. Each step needs a measurement and a trigger.
 
+## Delivery and Operations
+
+- **Tests:** load `test-setup` when adding Vitest/RTL/MSW, Jest/Supertest, or Playwright. Use `e2e-runner`/`/e2e` for critical journeys.
+- **CI:** load `ci-cd`; use Yarn with `--frozen-lockfile`, ephemeral test databases, and separate deploy jobs.
+- **Deployment:** load `deployment`; deploy the backend compatibly, run migrations as a release step, then deploy the frontend, then smoke-test.
+- **Observability:** load `observability`; structured logs, request IDs, health checks, metrics, traces, and alerts are part of the feature.
+- **Auth:** load `auth`; use HttpOnly cookies or memory-only access tokens, rotate refresh tokens, enforce object-level authorization and tenant scope server-side.
+- **Env:** load `env-config`; validate env at startup, keep secrets server-only, and keep `VITE_API_URL`/CORS aligned.
+- **Migrations:** expand → backfill → switch → contract. Never edit an applied migration.
+
 ## Frontend Conventions
 
 ### Three Frontend Shapes
@@ -346,6 +356,7 @@ Run the commands for the repo you changed.
 yarn lint
 yarn build        # Vite apps commonly use "tsc -b && vite build"; this is the typecheck + build gate
 yarn test         # only if a test script exists
+yarn test:e2e     # only if Playwright is configured
 ```
 
 There is no separate `typecheck` script in the current Vite repos; `tsc -b` runs as part of `build`. Do not claim a `typecheck` script exists if it does not.

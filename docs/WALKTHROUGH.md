@@ -53,7 +53,7 @@ OpenCode runs in one repo at a time. The kit teaches it to:
   instructions/STACK.md  Detailed frontend/backend conventions
   agents/              Specialists the main agent can launch
   skills/              Reference knowledge loaded only when needed
-  commands/            Slash commands such as /design, /plan, and /ship
+  commands/            Slash commands such as /design, /plan, /e2e, and /ship
 scripts/
   install.mjs          Copies the kit into a project or global config
   validate.mjs         Checks the kit's structure and frontmatter
@@ -95,6 +95,30 @@ Example request:
 
 ```text
 /design Add team invitations with email delivery, role selection, and a 10,000-user growth target. Compare a modular monolith with a separate notification service.
+```
+
+## Testing and Delivery
+
+Use this pack when moving from “it works locally” to “it is tested, observable, and deployable.”
+
+- `/e2e` routes to the `e2e-runner` agent for critical Playwright journeys.
+- `test-setup` covers Vitest/RTL/MSW, Jest/Supertest, Playwright config, scripts, coverage, and CI.
+- `ci-cd` covers GitHub Actions for both repos, Yarn caching, ephemeral PostgreSQL, migrations, deploy jobs, and rollback.
+- `deployment` covers Vercel/Render/Railway/Fly.io, Docker, Prisma release migrations, CORS, health checks, smoke tests, and rollback.
+- `observability` covers structured logs, request IDs, metrics, traces, health checks, and alerts.
+- `auth` covers sessions vs JWT, refresh rotation, cookies, guards, RBAC, tenancy, and auth tests.
+- `env-config` covers Vite/Nest env schemas, fail-fast startup, `.env.example`, and CI/deploy secrets.
+
+Example requests:
+
+```text
+/test Add Vitest and React Testing Library to the task feature.
+/e2e Cover login and the task creation journey.
+Add a GitHub Actions workflow that runs lint, tests, and build with Yarn.
+Deploy the API to Render with Prisma migrations and a health check.
+Add structured logs and request IDs to the NestJS API.
+Add login, refresh rotation, and tenant-scoped authorization.
+Validate VITE_API_URL and the backend env at startup.
 ```
 
 ## Portfolio-Style Frontend
@@ -367,6 +391,13 @@ Edit `AGENTS.md` and `STACK.md` first. Then update the agent prompts and the ski
 - Making a significant architecture decision without an ADR.
 - Shipping without health checks, logs, metrics, or alerts.
 - Enforcing multi-tenancy only in the UI.
+- Running `npm`/`npx` in CI instead of Yarn with `--frozen-lockfile`.
+- Using a shared staging database for tests.
+- Running `prisma migrate dev` in CI or production.
+- Shipping without a health check, smoke test, or rollback plan.
+- Putting a server secret in a `VITE_*` variable.
+- Storing long-lived tokens in `localStorage`.
+- Logging passwords, tokens, cookies, or PII.
 
 ## Verification
 

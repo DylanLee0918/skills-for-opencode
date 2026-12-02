@@ -145,7 +145,18 @@ yarn prisma generate
 - README or runbook updated when behavior or setup changed.
 - No duplicated docs in the wrong place.
 
-## Gate 9: Manual Smoke Test
+## Gate 9: Delivery Readiness
+
+- CI workflow updated for new commands, services, env vars, or migrations.
+- Yarn `--frozen-lockfile` is used in CI.
+- Environment variables are validated at startup and documented in `.env.example`.
+- Health/readiness endpoint exists if this is a deployable service.
+- Migration order and rollback are documented.
+- Logs, metrics, and alerts cover the new path.
+- Auth and tenant checks are server-side.
+- A smoke test covers the deployed path.
+
+## Gate 10: Manual Smoke Test
 
 When the change is user-facing:
 
@@ -168,6 +179,7 @@ When the change is user-facing:
 | E2E | `yarn test:e2e` | SKIPPED (no browser) |
 | Build | `yarn build` | PASS |
 | Prisma | `yarn prisma validate` | PASS |
+| Delivery | CI/env/health/rollback | PASS |
 
 ## Notes
 
