@@ -1,0 +1,74 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    ".opencode/AGENTS.md",
+    ".opencode/instructions/STACK.md"
+  ],
+  "permissions": [
+    {
+      "action": "edit",
+      "resource": ".env*",
+      "effect": "ask"
+    },
+    {
+      "action": "edit",
+      "resource": "**/.env*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -rf *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -fr *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -r *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -f *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -R *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm --recursive *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm --force *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "sudo rm *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git push *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git reset --hard *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git clean *",
+      "effect": "ask"
+    }
+  ]
+}

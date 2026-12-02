@@ -1,0 +1,16 @@
+{
+  "name": "skills-for-opencode",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Curated OpenCode agents, skills, and commands for React/Vite + NestJS/Prisma workflows",
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "install:kit": "node scripts/install.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "yarn@1.22.22",
+  "license": "MIT"
+}

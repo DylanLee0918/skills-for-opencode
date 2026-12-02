@@ -1,0 +1,364 @@
+# Walkthrough: How This Kit Works
+
+This guide explains the generated files in plain terms, using three common frontend shapes and one backend shape as examples. Read it once, then use it as a map when you customize the kit. The shapes are patterns, not fixed paths or required repos.
+
+## State Management Decision
+
+| Situation | Use |
+| --- | --- |
+| Static portfolio, theme/UI flags | Local state + context |
+| Small app: 1-3 contributors, about 1-5 domains, simple async work | Zustand |
+| Large app: multiple teams, 6+ domains, complex async orchestration | Redux Toolkit + Redux-Saga |
+| Existing app | Follow its current choice |
+
+Do not use Redux and Zustand for the same domain. If a new app is expected to become large soon, start with Redux/Saga.
+
+## Package Manager: Yarn
+
+Every project uses Yarn:
+
+```bash
+yarn                  # install
+yarn add <package>    # dependency
+yarn add -D <package> # dev dependency
+yarn <script>         # e.g. yarn build, yarn test
+yarn <binary>         # e.g. yarn prisma, yarn playwright
+```
+
+Do not run `npm`, `npx`, `pnpm`, or `bun`. Commit `yarn.lock` and do not create a `package-lock.json`. For a new project, initialize with Yarn and use Yarn equivalents for scaffolding (`yarn create ...`).
+
+## The Big Picture
+
+You build in two separate places:
+
+```text
+Frontend repo (React + Vite)  ── REST/JSON ──▶  Backend repo (NestJS + Prisma)
+```
+
+OpenCode runs in one repo at a time. The kit teaches it to:
+
+1. Notice which repo it is in.
+2. Read the REST contract before changing code.
+3. Use the frontend pattern that repo already follows.
+4. Run the commands that repo actually has.
+5. Update both sides when the contract changes.
+
+## Folder Map
+
+```text
+.opencode/
+  opencode.json        OpenCode configuration
+  AGENTS.md            Always-on rules for every session
+  instructions/STACK.md  Detailed frontend/backend conventions
+  agents/              Specialists the main agent can launch
+  skills/              Reference knowledge loaded only when needed
+  commands/            Slash commands such as /plan and /ship
+scripts/
+  install.mjs          Copies the kit into a project or global config
+  validate.mjs         Checks the kit's structure and frontmatter
+```
+
+OpenCode discovers these automatically:
+
+- `agents/*.md` become selectable agents.
+- `skills/<id>/SKILL.md` become loadable skills.
+- `commands/*.md` become slash commands.
+- `instructions` in `opencode.json` load `AGENTS.md` and `STACK.md` into every session.
+
+## Agents vs. Skills vs. Commands
+
+| Thing | What it is | When it runs |
+| --- | --- | --- |
+| Agent | A named assistant with its own prompt, mode, and permissions | When the main agent delegates, or you select it |
+| Skill | Reference instructions with a description | When the model decides it is relevant, or you write `@skill-id` |
+| Command | A saved prompt template | When you type `/name` |
+| Instructions | Always-on project rules | Every session |
+
+A good rule of thumb:
+
+- If it changes *who* is working, it is an **agent**.
+- If it is *knowledge* the worker reads, it is a **skill**.
+- If it is a *repeatable request* you type, it is a **command**.
+
+## Portfolio-Style Frontend
+
+A portfolio-style project is a static marketing site.
+
+```text
+src/
+  components/       Button, Card
+  context/          ThemeContext, ThemeProvider
+  hooks/            useLocalStorage, useThemeMode, useScrollBar
+  layouts/          Navbar, Footer, sections/
+  themes/           light/dark token files, types.ts
+  constants/        navigation, mock data, framer-motion variants
+```
+
+What the kit does here:
+
+- `frontend-developer` follows `FunctionComponent<Props>` + default exports.
+- It uses `@src`, `@components`, `@hooks`, `@assets` aliases.
+- It uses Tailwind classes from the styled-components theme instead of hardcoded colors.
+- It reuses the motion variants in `src/constants/variants`.
+- It does not add Redux, API calls, or a router to a static site.
+
+Example request:
+
+```text
+Add a "Certifications" section below Skills. Reuse the existing Card and motion variants, add light/dark theme tokens, and lazy-load the section in App.tsx.
+```
+
+The agent should read `HeroSection.tsx`, `SkillsSection.tsx`, `themes/types.ts`, the theme files, and `constants/variants/index.ts` before writing.
+
+## Zustand Frontend (Small App)
+
+A small app uses Zustand for shared client state.
+
+```text
+src/
+  stores/
+    useAuthStore.ts
+    useTaskStore.ts
+    useUiStore.ts
+  # or when one store grows:
+  stores/
+    useBoundStore.ts
+    slices/
+      authSlice.ts
+      taskSlice.ts
+```
+
+What the kit does here:
+
+- `frontend-developer` recognizes `src/stores/` and uses Zustand.
+- The `zustand` skill covers typed `create<T>()(...)` stores, colocated actions, atomic selectors, `useShallow`, async actions, `persist`/`devtools`, slices, reset, and testing.
+- Selectors subscribe to the smallest value; `useShallow` is used for object/array selections.
+- Persisted state is limited with `partialize`; shape changes get `version` + `migrate`.
+- The agent recommends Redux/Saga instead if the project has complex async orchestration or many domains.
+
+Example request:
+
+```text
+Add a task store with tasks, loading, and error. Add addTask, toggleTask, and fetchTasks actions, a typed selector, and a component that uses shallow selection.
+```
+
+The agent should touch:
+
+```text
+src/stores/useTaskStore.ts
+src/features/tasks/...
+```
+
+It should not add Redux or a second data-fetching library to the same domain.
+
+## Redux/Saga Frontend (Large App)
+
+A Redux/Saga project is a data app with Redux Toolkit and redux-saga, used when the project is large or has complex async workflows.
+
+```text
+src/
+  modules/
+    reducers.ts        combineReducers + RootState
+    pokemon/
+      actions.ts       action creators
+      reducers.ts      reducer + initial state
+      types.ts         Actions constants + state + unions
+  saga/
+    index.ts           rootSaga
+    pokemon.ts         workers + watchers
+  store.ts             configureStore + saga middleware
+  features/            screens connected to Redux
+  pages/               route-level pages
+```
+
+What the kit does here:
+
+- `frontend-developer` recognizes the `modules/` + `saga/` + `store.ts` shape.
+- The `redux-saga` skill shows the full pattern: actions, reducer, worker, watcher, root saga, typed hooks.
+- It keeps `takeLatest` for list/detail requests and explains when `takeEvery` is correct.
+- It uses `RootState`/`AppDispatch` and typed `useAppSelector`/`useAppDispatch` for new code.
+- It leaves existing `connect` components alone.
+- It calls out common traps: a leading space in an action constant, payload/state mismatch, index keys, and `setTimeout` navigation.
+
+Example request:
+
+```text
+Add a pokemon search by name. Add the action constants, action creator, reducer state for loading/error/data, a takeLatest watcher, and a search input that dispatches the action.
+```
+
+The agent should touch:
+
+```text
+src/modules/pokemon/types.ts
+src/modules/pokemon/actions.ts
+src/modules/pokemon/reducers.ts
+src/saga/pokemon.ts
+src/features/...
+```
+
+It should not add `createSlice` or a second data library. It should keep the existing `immutability-helper` style.
+
+## NestJS Backend
+
+The backend is a separate NestJS 11 repo.
+
+```text
+src/
+  main.ts              global /api prefix + ValidationPipe
+  app.module.ts        ConfigModule + PrismaModule + feature modules
+  common/
+  config/              app.config.ts, jwt.config.ts via registerAs
+  database/            PrismaModule + PrismaService
+  modules/
+    application/
+      application.module.ts
+      application.controller.ts
+      application.service.ts
+prisma/
+  schema.prisma
+  migrations/
+test/
+  app.e2e-spec.ts      Jest + Supertest
+```
+
+What the kit does here:
+
+- `backend-developer` follows modules/controllers/services/DTOs/guards/filters.
+- `database-reviewer` checks Prisma schema, migrations, indexes, and query patterns.
+- `STACK.md` requires explicit CORS for the frontend origin, notes the existing `/api` prefix, and keeps the global `ValidationPipe` behavior.
+- Tests use Jest + Supertest; the kit does not introduce Vitest into this backend.
+- The REST contract is documented in the backend (`docs/api-contract.md` or OpenAPI) and consumed by the frontend through `VITE_API_URL`.
+
+Example request:
+
+```text
+Add GET /api/pokemon?search= with pagination. Add query DTO validation, a service method, Prisma query with a case-insensitive filter, and Jest tests.
+```
+
+## The Contract Between the Two
+
+When a feature crosses the boundary, work in this order:
+
+1. **Backend** — endpoint, DTOs, status codes, error shape, auth, tests.
+2. **Contract** — update OpenAPI or `docs/api-contract.md`.
+3. **Frontend** — API call, types, Redux/saga or local state, UI states, tests.
+4. **Integration** — run both apps, verify CORS, auth, and the error envelope.
+
+`/feature` encodes this order. `/ship` verifies the repo you are in and reminds you when a full-stack change needs two passes.
+
+## Reading the Agent Frontmatter
+
+```md
+---
+description: Reviews changed code for correctness
+mode: subagent
+permissions:
+  - action: edit
+    resource: "*"
+    effect: deny
+---
+
+You are a senior code reviewer...
+```
+
+- `description` is how the main agent decides to delegate.
+- `mode` is `primary`, `subagent`, or `all`.
+- `permissions` are ordered rules; the last matching rule wins.
+- The body after the second `---` is the system prompt.
+
+Read-only agents deny `edit` and most `shell`, then allow specific inspection commands such as `git diff*`.
+
+## Reading a Skill
+
+```md
+---
+name: Redux Toolkit + Redux-Saga
+description: Module, action, reducer, saga, store, selector, and testing patterns...
+---
+
+# Redux Toolkit + Redux-Saga
+...
+```
+
+- The **directory name** is the skill ID. `.opencode/skills/redux-saga/SKILL.md` is `redux-saga`.
+- `description` is what the model sees before loading.
+- The body loads only when needed, so skills do not bloat every prompt.
+
+## Reading a Command
+
+```md
+---
+description: Review the current changes
+agent: code-reviewer
+---
+
+Review the current changes: $ARGUMENTS
+```
+
+- The filename becomes the slash command (`review.md` -> `/review`).
+- `agent` selects the specialist.
+- `$ARGUMENTS` receives whatever you type after the command.
+- If the agent is `mode: subagent`, the command runs in a child session by default.
+
+## How to Extend It
+
+### Add a repeated workflow
+
+1. Create `.opencode/commands/<name>.md`.
+2. Set `description`, `agent`, and the prompt body.
+3. Use `$ARGUMENTS`.
+4. Run `yarn validate`.
+
+### Add project knowledge
+
+1. Create `.opencode/skills/<id>/SKILL.md`.
+2. Write a clear `description` so the model knows when to load it.
+3. Keep the body focused and practical.
+4. Run `yarn validate`.
+
+### Add a specialist
+
+1. Create `.opencode/agents/<id>.md`.
+2. Set `description`, `mode`, and permissions.
+3. Write the system prompt.
+4. Run `yarn validate`.
+
+### Teach it a new stack
+
+Edit `AGENTS.md` and `STACK.md` first. Then update the agent prompts and the skills that mention the old stack. Keep the instructions and skills consistent; contradictory guidance is worse than no guidance.
+
+## Common Mistakes This Kit Guards Against
+
+- Running `yarn build` in the wrong repo.
+- Running `npm`/`npx` instead of `yarn`.
+- Assuming a monorepo or a shared `packages/` folder.
+- Adding Redux or Zustand to the static portfolio.
+- Using Zustand for complex multi-step async workflows that need Redux/Saga.
+- Mixing Redux and Zustand for the same domain.
+- Selecting the whole Zustand store instead of atomic selectors.
+- Adding Tailwind to the MUI app.
+- Using an array index as a list key.
+- Hardcoding the API URL instead of `VITE_API_URL`.
+- A typo or leading space in a Redux action constant.
+- Sending `response.data` wrapped inconsistently into reducer state.
+- Claiming tests passed when the repo has no test script.
+- Exposing a server secret through `VITE_*`.
+- CORS `*` with credentials.
+- Editing an applied Prisma migration.
+
+## Verification
+
+After any change to the kit:
+
+```bash
+yarn validate
+```
+
+After installing into a project:
+
+```bash
+yarn install:kit ../my-app --dry-run
+yarn install:kit ../my-app
+```
+
+Then start OpenCode from the project root and try `/plan`, `/feature`, or `/ship`.
