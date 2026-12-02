@@ -4,6 +4,8 @@ A curated OpenCode V2 setup for a **React 19 + Vite + TypeScript** frontend and 
 
 It gives you 10 focused agents, 21 skills, 9 slash commands, shared project instructions, and a zero-dependency installer and validator. The mechanics follow the `.opencode` conventions used by [SkillsForOpenCode](https://github.com/tusharkrbarman/SkillsForOpenCode), rebuilt for OpenCode V2's native `agents`, `skills`, and `commands` layout.
 
+**Adding this to an existing project?** Jump to the [Quick Install Guide](#quick-install-guide).
+
 ## Why This Kit
 
 - **Small by design.** Ten agents cover the workflow instead of forty-eight. Skills load only when relevant, keeping context lean.
@@ -69,7 +71,159 @@ Read `.opencode/skills/zustand/SKILL.md` for the full implementation guide: sele
 - **Yarn** for every project (`yarn.lock` is the committed lockfile).
 - A frontend/backend project using the stack above, or one willing to adapt these conventions.
 
-## Quick Start
+## Quick Install Guide
+
+Use this when adding the kit to an existing frontend or backend repository. Run it once per repo.
+
+### 1. Get the kit
+
+```bash
+git clone https://github.com/DylanLee0918/skills-for-opencode.git
+cd skills-for-opencode
+yarn
+yarn validate
+```
+
+If you already have the repo, run `git pull` and `yarn validate`.
+
+### 2. Preview the install
+
+```bash
+yarn install:kit ../my-app --dry-run
+```
+
+`../my-app` is the target project root. An absolute path works too:
+
+```bash
+yarn install:kit "E:\Projects\my-app" --dry-run
+```
+
+### 3. Install into the project
+
+```bash
+yarn install:kit ../my-app
+```
+
+The installer copies `.opencode/` into `../my-app/.opencode/` and never deletes existing files. Existing files are skipped by default.
+
+Useful flags:
+
+```bash
+yarn install:kit ../my-app --dry-run   # preview only
+yarn install:kit ../my-app --force     # overwrite existing files, keeping *.bak copies
+```
+
+### 4. Install into the second repo
+
+Because the frontend and backend are separate repos, install once in each:
+
+```bash
+yarn install:kit ../frontend
+yarn install:kit ../backend
+```
+
+The same `.opencode` works in both; the agents detect whether they are in the frontend or backend repo.
+
+### 5. Start OpenCode from the project root
+
+```bash
+cd ../frontend
+opencode
+```
+
+Run the backend session separately:
+
+```bash
+cd ../backend
+opencode
+```
+
+Start OpenCode at the project root so `.opencode/AGENTS.md` and `.opencode/instructions/STACK.md` resolve correctly.
+
+### 6. Verify the install
+
+```bash
+cd ../frontend
+opencode debug agents
+```
+
+You should see the custom agents, including `architect`, `planner`, `frontend-developer`, `backend-developer`, `code-reviewer`, `test-engineer`, `e2e-runner`, `security-reviewer`, `database-reviewer`, and `debugger`.
+
+In the TUI, try:
+
+```text
+/design Add team invitations with email delivery and role selection
+/plan Add a task filter bar
+/e2e Cover the invitation acceptance flow
+/ship
+```
+
+Installed layout:
+
+```text
+my-app/
+  .opencode/
+    opencode.json
+    AGENTS.md
+    instructions/STACK.md
+    agents/
+    skills/
+    commands/
+  package.json
+  yarn.lock
+  src/
+```
+
+### 7. If the project already has config
+
+The installer protects both project-level and root-level config:
+
+- If `.opencode/opencode.json` exists, it is skipped and the installer prints the fields to merge.
+- If a root `opencode.json` or `opencode.jsonc` exists, the installer warns that a discovered `.opencode` config overrides it for conflicting fields.
+
+Merge these fields instead of maintaining two competing configs:
+
+```jsonc
+{
+  "instructions": [
+    ".opencode/AGENTS.md",
+    ".opencode/instructions/STACK.md"
+  ],
+  "permissions": [
+    /* keep your existing rules, optionally add the kit's guardrails */
+  ]
+}
+```
+
+Start OpenCode from the project root so those relative paths resolve.
+
+### 8. Update later
+
+After pulling a newer kit:
+
+```bash
+cd skills-for-opencode
+git pull
+yarn validate
+yarn install:kit ../frontend --dry-run
+yarn install:kit ../frontend --force
+```
+
+Review the `.bak` files and the diff before committing the updated `.opencode/`.
+
+### 9. Install globally instead
+
+To make the agents and skills available in every project:
+
+```bash
+yarn install:kit --global
+```
+
+This copies them into `~/.config/opencode/` and creates a global `opencode.json` with the kit's permissions if one does not exist. If a global config exists, the installer prints the permission block to merge.
+
+> **Windows:** the global config directory is `%USERPROFILE%\.config\opencode`, which is what `opencode debug paths` reports as `config`.
+
+## Using the Kit
 
 ### Use it in this repository
 
@@ -89,56 +243,6 @@ Then try:
 /review
 /ship
 ```
-
-### Install into another project
-
-```bash
-yarn install:kit ../my-app
-```
-
-The installer copies `.opencode/` into `../my-app/.opencode/` and skips existing files. It never deletes anything.
-
-Useful flags:
-
-```bash
-yarn install:kit ../my-app --dry-run   # preview
-yarn install:kit ../my-app --force     # overwrite existing files, keeping *.bak copies
-```
-
-### Install globally
-
-```bash
-yarn install:kit --global
-```
-
-This copies agents, skills, commands, `AGENTS.md`, and `instructions/` into `~/.config/opencode/`.
-
-It also creates `~/.config/opencode/opencode.json` with the kit's shell/env permissions if no global config exists. If you already have a global `opencode.json` or `opencode.jsonc`, it prints the permission block to merge instead of editing your file.
-
-> **Windows:** the global config directory is `%USERPROFILE%\.config\opencode`, which is what `opencode debug paths` reports as `config`.
-
-### If a config already exists
-
-The installer protects both project-level and root-level config:
-
-- If `.opencode/opencode.json` exists, it is skipped and the installer prints the fields to merge.
-- If a root `opencode.json` or `opencode.jsonc` exists, the installer warns that a discovered `.opencode` config overrides it for conflicting fields. Merge the kit's `instructions` and `permissions` instead of maintaining two competing configs.
-
-Fields to merge:
-
-```jsonc
-{
-  "instructions": [
-    ".opencode/AGENTS.md",
-    ".opencode/instructions/STACK.md"
-  ],
-  "permissions": [
-    /* keep your existing rules, optionally add the kit's guardrails */
-  ]
-}
-```
-
-Start OpenCode from the project root so the relative instruction paths resolve.
 
 ## What's Inside
 
