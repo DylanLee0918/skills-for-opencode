@@ -142,6 +142,8 @@ yarn prisma generate
 - Frontend types updated for backend DTO changes.
 - CORS, auth headers, and error envelope verified across the two origins.
 - State management choice is documented and not mixed (Zustand vs Redux/Saga).
+- UI changes cover loading, empty, error, success, responsive, and permission states.
+- UI copy and component specs match the design; accessibility was checked.
 - Significant architecture decisions have an ADR in `docs/adr/`.
 - Migration/rollout notes written.
 - README or runbook updated when behavior or setup changed.

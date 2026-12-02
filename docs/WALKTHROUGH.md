@@ -53,7 +53,7 @@ OpenCode runs in one repo at a time. The kit teaches it to:
   instructions/STACK.md  Detailed frontend/backend conventions
   agents/              Specialists the main agent can launch
   skills/              Reference knowledge loaded only when needed
-  commands/            Slash commands such as /design, /db-design, /plan, /e2e, and /ship
+  commands/            Slash commands such as /design, /db-design, /ux, /plan, /e2e, and /ship
 scripts/
   install.mjs          Copies the kit into a project or global config
   validate.mjs         Checks the kit's structure and frontmatter
@@ -111,6 +111,22 @@ Example request:
 
 ```text
 /db-design Model organizations, users, projects, and tasks. Use a shared schema with tenant_id, design the indexes from the list/board queries, and plan the migration from the current single-tenant tables.
+```
+
+## UI/UX Design
+
+Use `/ux` when the screen, flow, component, empty state, or copy is not defined yet.
+
+- `/ux` routes to the read-only `ui-ux-designer` agent.
+- The `ui-design` skill covers user flows, information architecture, screen inventory, wireframes, component specs, design tokens, responsive behavior, UX copy, and usability review.
+- It reuses the existing design system: portfolio theme tokens, Tailwind, MUI, or styled-components.
+- `frontend-developer` implements the spec; `frontend-accessibility` verifies WCAG; `performance-web` checks performance.
+- The designer does not write code or invent user research.
+
+Example request:
+
+```text
+/ux Design the invite acceptance screen: loading, invalid invite, expired invite, success, and wrong-account states. Include mobile layout, copy, and the component spec.
 ```
 
 ## Testing and Delivery
@@ -418,6 +434,10 @@ Edit `AGENTS.md` and `STACK.md` first. Then update the agent prompts and the ski
 - Partitioning or sharding without volume evidence.
 - Enforcing tenancy only in the application layer with no cross-tenant test.
 - Denormalizing without a synchronization strategy.
+- Implementing a screen before the flow, states, and copy are defined.
+- Designing a new visual system when the repo already has one.
+- Shipping a data screen without loading, empty, error, and permission states.
+- Using placeholder text as a label or color as the only state indicator.
 
 ## Verification
 

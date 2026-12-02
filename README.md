@@ -2,18 +2,19 @@
 
 A curated OpenCode V2 setup for a **React 19 + Vite + TypeScript** frontend and a **NestJS + Prisma v6 + PostgreSQL** backend, where the two run as **separate projects connected by a RESTful API**. It covers both application implementation and high-level system design.
 
-It gives you 11 focused agents, 22 skills, 10 slash commands, shared project instructions, and a zero-dependency installer and validator. The mechanics follow the `.opencode` conventions used by [SkillsForOpenCode](https://github.com/tusharkrbarman/SkillsForOpenCode), rebuilt for OpenCode V2's native `agents`, `skills`, and `commands` layout.
+It gives you 12 focused agents, 23 skills, 11 slash commands, shared project instructions, and a zero-dependency installer and validator. The mechanics follow the `.opencode` conventions used by [SkillsForOpenCode](https://github.com/tusharkrbarman/SkillsForOpenCode), rebuilt for OpenCode V2's native `agents`, `skills`, and `commands` layout.
 
 **Adding this to an existing project?** Jump to the [Quick Install Guide](#quick-install-guide).
 
 ## Why This Kit
 
-- **Small by design.** Eleven agents cover the workflow instead of forty-eight. Skills load only when relevant, keeping context lean.
+- **Small by design.** Twelve agents cover the workflow instead of forty-eight. Skills load only when relevant, keeping context lean.
 - **Two-repo aware.** Frontend and backend are separate repos. The kit checks which repo you are in, updates the REST contract on both sides, and runs the right commands for each.
 - **Matches your frontend patterns.** It understands the portfolio-style shape (Tailwind + styled-components theme + framer-motion), the small-app Zustand shape, and the large-app Redux/Saga shape (MUI + Redux Toolkit + redux-saga).
 - **Stack-specific.** React 19, Vite, Tailwind, MUI, NestJS, Prisma v6, and PostgreSQL instead of generic advice.
 - **System design included.** An `architect` agent, `/design` command, `system-design` skill, and ADR workflow cover boundaries, scaling, reliability, observability, deployment, and cost.
 - **Database architecture included.** A `database-architect` agent and `database-design` skill cover domain modeling, keys, tenancy, lifecycle, partitioning, backups, and migration strategy.
+- **UI/UX included.** A `ui-ux-designer` agent and `ui-design` skill cover flows, wireframes, component specs, design tokens, UX copy, responsive behavior, and usability review.
 - **Delivery included.** Test setup, Playwright E2E, CI/CD, deployment, auth, observability, and env validation are first-class skills, not afterthoughts.
 - **Enforced workflow.** Design, plan, implement, test, review, and ship are explicit steps with commands.
 - **Portable.** Drop `.opencode` into any project, or install globally.
@@ -148,7 +149,7 @@ cd ../frontend
 opencode debug agents
 ```
 
-You should see the custom agents, including `architect`, `planner`, `frontend-developer`, `backend-developer`, `code-reviewer`, `test-engineer`, `e2e-runner`, `security-reviewer`, `database-reviewer`, and `debugger`.
+You should see the custom agents, including `architect`, `ui-ux-designer`, `planner`, `frontend-developer`, `backend-developer`, `code-reviewer`, `test-engineer`, `e2e-runner`, `security-reviewer`, `database-architect`, `database-reviewer`, and `debugger`.
 
 In the TUI, try:
 
@@ -239,6 +240,7 @@ Then try:
 ```text
 /design Add team invitations with email delivery and role selection
 /db-design Model invitations, roles, and tenant boundaries
+/ux Design the invite acceptance screen and its states
 /plan Add team invitations with email delivery and role selection
 /feature Add a task filter bar to the project board
 /e2e Cover the invitation acceptance flow
@@ -254,9 +256,9 @@ Then try:
   AGENTS.md              Core workflow, repo detection, conventions, guardrails
   instructions/
     STACK.md             Two-repo model, portfolio/Zustand/Redux patterns, backend contract
-  agents/                11 Markdown agents
-  skills/                22 SKILL.md skills
-  commands/              10 slash commands
+  agents/                12 Markdown agents
+  skills/                23 SKILL.md skills
+  commands/              11 slash commands
 scripts/
   install.mjs            Portable installer
   validate.mjs           Zero-dependency validator
@@ -269,6 +271,7 @@ docs/
 | Agent | Mode | Use it for |
 | --- | --- | --- |
 | `architect` | subagent, read-only | System design, boundaries, scaling, reliability, observability, ADR-ready decisions |
+| `ui-ux-designer` | subagent, read-only | Flows, wireframes, component specs, design tokens, UX copy, usability review |
 | `planner` | subagent, read-only | Feature plans, refactors, migrations, risk discovery |
 | `frontend-developer` | all | React 19/Vite implementation for portfolio, Zustand, and Redux/Saga apps |
 | `backend-developer` | all | NestJS/Prisma/PostgreSQL implementation |
@@ -287,6 +290,7 @@ Read-only agents deny edits and restrict shell to inspection commands. `database
 | Skill | Covers |
 | --- | --- |
 | `frontend-react-vite` | Portfolio, Zustand, and Redux app shapes, aliases, theme, data flow, effects, forms |
+| `ui-design` | User flows, IA, wireframes, component specs, tokens, responsive rules, UX copy, usability review |
 | `zustand` | Typed stores, actions, selectors, `useShallow`, async actions, persist/devtools, slices, reset, testing |
 | `redux-saga` | Store, modules, actions, reducers, sagas, selectors, typed hooks, testing |
 | `frontend-accessibility` | WCAG 2.2 AA checklist, keyboard flow, focus, forms, ARIA |
@@ -314,6 +318,7 @@ Read-only agents deny edits and restrict shell to inspection commands. `database
 | Command | Agent | Purpose |
 | --- | --- | --- |
 | `/design` | `architect` | Produce a system design document and ADR-ready decisions |
+| `/ux` | `ui-ux-designer` | Design a screen, flow, or component with wireframes, states, and handoff |
 | `/plan` | `planner` | Produce a plan without editing files |
 | `/feature` | `build` | Plan and implement a full-stack feature across both repos |
 | `/review` | `code-reviewer` | Review the current diff |
@@ -341,6 +346,14 @@ Read-only agents deny edits and restrict shell to inspection commands. `database
 - `database-reviewer` reviews concrete schemas, migrations, indexes, and queries; it hands off design work to `database-architect`.
 - The default is a shared-schema multi-tenant model with `tenant_id`, access-path-driven indexes, and expand → backfill → switch → contract migrations.
 - Partitioning, sharding, RLS, and denormalization are recommended only with concrete evidence and operational capacity.
+
+### UI/UX design
+
+- `/ux` routes to the read-only `ui-ux-designer` agent.
+- The `ui-design` skill covers user flows, information architecture, screen inventory, wireframes, component specs, design tokens, responsive rules, UX copy, and usability review.
+- It matches the existing design system: portfolio theme tokens, Tailwind, MUI, or styled-components.
+- `frontend-developer` implements the spec; `frontend-accessibility` verifies WCAG; `performance-web` checks the performance impact.
+- The designer does not write code or invent research.
 
 ### Testing and delivery
 
@@ -471,12 +484,12 @@ The kit asks before touching `.env` files, pushing, hard-resetting, or cleaning,
 ## Recommended Workflow
 
 ```text
-/design ──▶ /plan  ──▶  /feature  ──▶  /test  ──▶  /e2e  ──▶  /review  ──▶  /ship
- (large)      │              │            │          │
-              ├── /db-design ┘            └──────────┘
-              └── /db ───────┘
-                     │
-                     └── /fix when something breaks
+/design ──▶ /ux ──▶ /plan  ──▶  /feature  ──▶  /test  ──▶  /e2e  ──▶  /review  ──▶  /ship
+ (large)              │              │            │          │
+                      ├── /db-design ┘            └──────────┘
+                      └── /db ───────┘
+                             │
+                             └── /fix when something breaks
 ```
 
 1. **Design** large or cross-cutting changes with `/design`; record significant decisions as ADRs.
@@ -586,7 +599,7 @@ It differs deliberately:
 - Is curated for one workflow instead of covering every language and domain.
 - Assumes separate frontend and backend repos connected by REST.
 - Understands the portfolio, Zustand (small app), and Redux/Saga (large app) frontend shapes.
-- Adds system design, database architecture, ADR, testing, CI/CD, deployment, auth, observability, and env-config coverage on top of implementation workflows.
+- Adds system design, database architecture, UI/UX design, ADR, testing, CI/CD, deployment, auth, observability, and env-config coverage on top of implementation workflows.
 - Fixes the source repo's config bug where commands were nested under `agent` and never registered.
 - Adds an installer and a validator.
 - Keeps hooks optional: quality checks run through `/ship` instead of hidden automation.

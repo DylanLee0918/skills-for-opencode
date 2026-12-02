@@ -79,6 +79,7 @@ If a project uses a different library (Vuex, Pinia, Jotai, Zod, Drizzle, etc.), 
 - Adding login, sessions, roles, or tenant access? Load `auth`.
 - Adding env vars or a new integration? Load `env-config`.
 - Designing a data model, tenancy, retention, or migration? Load `database-design` or use `/db-design`.
+- Designing a screen, flow, component, or empty state? Load `ui-design` or use `/ux`.
 - Keep auth and tenant checks server-side; never trust the client.
 - Keep CI green for the repo you changed.
 
@@ -89,6 +90,7 @@ Use subagents proactively when the task matches:
 | Task | Agent |
 | --- | --- |
 | High-level design, scaling, reliability, or cross-cutting architecture | `architect` |
+| UI/UX flows, wireframes, component specs, design tokens, UX copy | `ui-ux-designer` |
 | New feature, refactor, or migration with unknowns | `planner` |
 | React/Vite UI implementation | `frontend-developer` |
 | NestJS/Prisma/API implementation | `backend-developer` |
@@ -106,7 +108,7 @@ Run independent reviews in parallel when possible. Do not ask a subagent to redo
 
 1. **Identify the repo(s).** Frontend, backend, or both? Read both sides of the contract for a full-stack change.
 2. **Explore** — identify the real entry points, data flow, conventions, and commands. Use `rg`/glob rather than guessing.
-3. **Design for large changes** — for a new service, scaling work, data-ownership change, or cross-repo architecture, use the `architect` agent or `/design`. For a new data model, tenancy, retention, or database scaling, use `database-architect` or `/db-design`. Record significant decisions as ADRs. Otherwise skip to planning.
+3. **Design for large changes** — for a new service, scaling work, data-ownership change, or cross-repo architecture, use the `architect` agent or `/design`. For a new data model, tenancy, retention, or database scaling, use `database-architect` or `/db-design`. For a new screen, flow, or component spec, use `ui-ux-designer` or `/ux`. Record significant decisions as ADRs. Otherwise skip to planning.
 4. **Plan** — state acceptance criteria, affected files, API/data contracts, test plan, and risks. Ask before expanding scope.
 5. **Backend first for contract changes** — update DTOs, endpoint, error shape, and tests; then update the frontend client.
 6. **Test** — unit tests for logic, integration tests for API/database boundaries, E2E for critical flows where configured.
@@ -124,6 +126,7 @@ Run independent reviews in parallel when possible. Do not ask a subagent to redo
 - [ ] CORS/auth/error handling verified across the two origins.
 - [ ] Significant architecture decisions have an ADR.
 - [ ] New data models have an access-pattern/index plan and tenant scoping.
+- [ ] UI changes cover loading, empty, error, success, and responsive states.
 - [ ] CI still passes when commands, env vars, or migrations changed.
 - [ ] No secrets, credentials, or personal data added to source or logs.
 - [ ] Authorization is enforced server-side, not only in the UI.
@@ -134,6 +137,7 @@ Run independent reviews in parallel when possible. Do not ask a subagent to redo
 | Command | Purpose |
 | --- | --- |
 | `/design` | Produce a system design document and ADR-ready decisions |
+| `/ux` | Design a screen, flow, or component with wireframes, states, and handoff |
 | `/plan` | Produce an implementation plan without editing files |
 | `/e2e` | Add or repair Playwright E2E coverage |
 | `/feature` | Plan and implement a full-stack feature end to end |

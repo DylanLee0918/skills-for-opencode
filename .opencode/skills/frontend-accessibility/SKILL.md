@@ -5,7 +5,7 @@ description: Practical WCAG 2.2 AA checklist for React/Vite apps covering semant
 
 # Frontend Accessibility
 
-Use this skill when building or reviewing UI. Target WCAG 2.2 AA unless the project requires a different level.
+Use this skill when building or reviewing UI. Target WCAG 2.2 AA unless the project requires a different level. Use the `ui-design` skill for the component spec and UX copy that the accessibility checks apply to.
 
 ## Semantics First
 

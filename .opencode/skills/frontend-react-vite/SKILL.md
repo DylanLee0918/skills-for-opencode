@@ -17,6 +17,8 @@ Use this skill when implementing or reviewing UI in a React 19 + Vite + TypeScri
 
 Use the shape the repo already has. Do not convert one into the other, and do not add a second state or styling system.
 
+If the UX, layout, component states, or copy are not specified, load the `ui-design` skill or use `/ux` before implementing.
+
 ## Shared Rules
 
 - React 19 function components and hooks.
