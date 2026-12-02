@@ -5,7 +5,7 @@ description: Prisma v6 schema design, migrations, relations, indexes, transactio
 
 # Prisma v6 + PostgreSQL
 
-Use this skill when changing the Prisma schema, writing queries, or reviewing migrations.
+Use this skill when changing the Prisma schema, writing queries, or reviewing migrations. For domain modeling, tenancy strategy, retention, partitioning, backup/DR, and database scaling, load the `database-design` skill or use `/db-design`.
 
 ## Schema Conventions
 

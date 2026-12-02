@@ -2,17 +2,18 @@
 
 A curated OpenCode V2 setup for a **React 19 + Vite + TypeScript** frontend and a **NestJS + Prisma v6 + PostgreSQL** backend, where the two run as **separate projects connected by a RESTful API**. It covers both application implementation and high-level system design.
 
-It gives you 10 focused agents, 21 skills, 9 slash commands, shared project instructions, and a zero-dependency installer and validator. The mechanics follow the `.opencode` conventions used by [SkillsForOpenCode](https://github.com/tusharkrbarman/SkillsForOpenCode), rebuilt for OpenCode V2's native `agents`, `skills`, and `commands` layout.
+It gives you 11 focused agents, 22 skills, 10 slash commands, shared project instructions, and a zero-dependency installer and validator. The mechanics follow the `.opencode` conventions used by [SkillsForOpenCode](https://github.com/tusharkrbarman/SkillsForOpenCode), rebuilt for OpenCode V2's native `agents`, `skills`, and `commands` layout.
 
 **Adding this to an existing project?** Jump to the [Quick Install Guide](#quick-install-guide).
 
 ## Why This Kit
 
-- **Small by design.** Ten agents cover the workflow instead of forty-eight. Skills load only when relevant, keeping context lean.
+- **Small by design.** Eleven agents cover the workflow instead of forty-eight. Skills load only when relevant, keeping context lean.
 - **Two-repo aware.** Frontend and backend are separate repos. The kit checks which repo you are in, updates the REST contract on both sides, and runs the right commands for each.
 - **Matches your frontend patterns.** It understands the portfolio-style shape (Tailwind + styled-components theme + framer-motion), the small-app Zustand shape, and the large-app Redux/Saga shape (MUI + Redux Toolkit + redux-saga).
 - **Stack-specific.** React 19, Vite, Tailwind, MUI, NestJS, Prisma v6, and PostgreSQL instead of generic advice.
 - **System design included.** An `architect` agent, `/design` command, `system-design` skill, and ADR workflow cover boundaries, scaling, reliability, observability, deployment, and cost.
+- **Database architecture included.** A `database-architect` agent and `database-design` skill cover domain modeling, keys, tenancy, lifecycle, partitioning, backups, and migration strategy.
 - **Delivery included.** Test setup, Playwright E2E, CI/CD, deployment, auth, observability, and env validation are first-class skills, not afterthoughts.
 - **Enforced workflow.** Design, plan, implement, test, review, and ship are explicit steps with commands.
 - **Portable.** Drop `.opencode` into any project, or install globally.
@@ -237,6 +238,7 @@ Then try:
 
 ```text
 /design Add team invitations with email delivery and role selection
+/db-design Model invitations, roles, and tenant boundaries
 /plan Add team invitations with email delivery and role selection
 /feature Add a task filter bar to the project board
 /e2e Cover the invitation acceptance flow
@@ -252,9 +254,9 @@ Then try:
   AGENTS.md              Core workflow, repo detection, conventions, guardrails
   instructions/
     STACK.md             Two-repo model, portfolio/Zustand/Redux patterns, backend contract
-  agents/                10 Markdown agents
-  skills/                21 SKILL.md skills
-  commands/              9 slash commands
+  agents/                11 Markdown agents
+  skills/                22 SKILL.md skills
+  commands/              10 slash commands
 scripts/
   install.mjs            Portable installer
   validate.mjs           Zero-dependency validator
@@ -275,7 +277,8 @@ docs/
 | `e2e-runner` | subagent | Playwright coverage for critical user journeys, auth fixtures, and flakiness |
 | `debugger` | all | Build, type, test, and runtime failures |
 | `security-reviewer` | subagent, read-only | Auth, authorization, tenancy, input, secrets, OWASP |
-| `database-reviewer` | subagent, read-only | Prisma schema, migrations, indexes, query performance |
+| `database-architect` | subagent, read-only | Domain modeling, keys, tenancy, lifecycle, partitioning, backups, migration design |
+| `database-reviewer` | subagent, read-only | Prisma schema, migrations, indexes, query performance review |
 
 Read-only agents deny edits and restrict shell to inspection commands. `database-reviewer` may also run `prisma validate` and `migrate status`.
 
@@ -288,7 +291,8 @@ Read-only agents deny edits and restrict shell to inspection commands. `database
 | `redux-saga` | Store, modules, actions, reducers, sagas, selectors, typed hooks, testing |
 | `frontend-accessibility` | WCAG 2.2 AA checklist, keyboard flow, focus, forms, ARIA |
 | `backend-nestjs` | Modules, controllers, services, DTOs, guards, filters, CORS, config |
-| `prisma-postgres` | Schema design, migrations, indexes, transactions, raw SQL |
+| `prisma-postgres` | Schema conventions, migrations, indexes, transactions, raw SQL |
+| `database-design` | Domain modeling, keys, normalization, tenancy, lifecycle, partitioning, backups, migration strategy |
 | `api-contract` | REST design, status codes, envelopes, pagination, idempotency, separate repos |
 | `system-design` | Requirements, boundaries, data ownership, scaling, reliability, observability, deployment, cost |
 | `architecture-decision-records` | ADR trigger, template, status lifecycle, review, and examples |
@@ -316,6 +320,7 @@ Read-only agents deny edits and restrict shell to inspection commands. `database
 | `/test` | `test-engineer` | Add or repair tests |
 | `/e2e` | `e2e-runner` | Add or repair Playwright E2E coverage |
 | `/fix` | `debugger` | Diagnose and fix a failure |
+| `/db-design` | `database-architect` | Design a data model, tenancy strategy, lifecycle, or migration |
 | `/db` | `database-reviewer` | Review schema, migration, or query work |
 | `/ship` | `build` | Run the pre-merge quality gate and draft the commit |
 
@@ -328,6 +333,14 @@ Read-only agents deny edits and restrict shell to inspection commands. `database
 - The default is a modular monolith with separate frontend/backend repos, PostgreSQL as the source of truth, Redis only when measured, BullMQ for jobs, and object storage for files.
 - The `architecture-decision-records` skill records significant decisions in `docs/adr/` with a stable template.
 - The agent is instructed not to recommend microservices, Kafka, Kubernetes, or a cache without a concrete requirement.
+
+### Database architecture
+
+- `/db-design` routes to the read-only `database-architect` agent for new data models and database strategy.
+- The `database-design` skill covers domain modeling, ERDs, keys, normalization, types, tenancy, access-path indexes, lifecycle, partitioning, backups/DR, privacy, and migration strategy.
+- `database-reviewer` reviews concrete schemas, migrations, indexes, and queries; it hands off design work to `database-architect`.
+- The default is a shared-schema multi-tenant model with `tenant_id`, access-path-driven indexes, and expand → backfill → switch → contract migrations.
+- Partitioning, sharding, RLS, and denormalization are recommended only with concrete evidence and operational capacity.
 
 ### Testing and delivery
 
@@ -460,7 +473,8 @@ The kit asks before touching `.env` files, pushing, hard-resetting, or cleaning,
 ```text
 /design ──▶ /plan  ──▶  /feature  ──▶  /test  ──▶  /e2e  ──▶  /review  ──▶  /ship
  (large)      │              │            │          │
-              └── /db ───────┘            └──────────┘
+              ├── /db-design ┘            └──────────┘
+              └── /db ───────┘
                      │
                      └── /fix when something breaks
 ```
@@ -572,7 +586,7 @@ It differs deliberately:
 - Is curated for one workflow instead of covering every language and domain.
 - Assumes separate frontend and backend repos connected by REST.
 - Understands the portfolio, Zustand (small app), and Redux/Saga (large app) frontend shapes.
-- Adds system design, ADR, testing, CI/CD, deployment, auth, observability, and env-config coverage on top of implementation workflows.
+- Adds system design, database architecture, ADR, testing, CI/CD, deployment, auth, observability, and env-config coverage on top of implementation workflows.
 - Fixes the source repo's config bug where commands were nested under `agent` and never registered.
 - Adds an installer and a validator.
 - Keeps hooks optional: quality checks run through `/ship` instead of hidden automation.

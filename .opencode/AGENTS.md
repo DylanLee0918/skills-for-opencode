@@ -78,6 +78,7 @@ If a project uses a different library (Vuex, Pinia, Jotai, Zod, Drizzle, etc.), 
 - Adding logs, metrics, traces, health checks, or alerts? Load `observability`.
 - Adding login, sessions, roles, or tenant access? Load `auth`.
 - Adding env vars or a new integration? Load `env-config`.
+- Designing a data model, tenancy, retention, or migration? Load `database-design` or use `/db-design`.
 - Keep auth and tenant checks server-side; never trust the client.
 - Keep CI green for the repo you changed.
 
@@ -96,7 +97,8 @@ Use subagents proactively when the task matches:
 | Playwright E2E coverage for a critical journey | `e2e-runner` |
 | Build, type, or test failure | `debugger` |
 | Auth, input handling, secrets, or sensitive data | `security-reviewer` |
-| Prisma schema, migration, index, or slow query | `database-reviewer` |
+| New data model, tenancy, retention, or database scaling | `database-architect` |
+| Prisma schema, migration, index, or slow query review | `database-reviewer` |
 
 Run independent reviews in parallel when possible. Do not ask a subagent to redo work that is already complete.
 
@@ -104,7 +106,7 @@ Run independent reviews in parallel when possible. Do not ask a subagent to redo
 
 1. **Identify the repo(s).** Frontend, backend, or both? Read both sides of the contract for a full-stack change.
 2. **Explore** — identify the real entry points, data flow, conventions, and commands. Use `rg`/glob rather than guessing.
-3. **Design for large changes** — for a new service, scaling work, data-ownership change, or cross-repo architecture, use the `architect` agent or `/design`. Record significant decisions as ADRs. Otherwise skip to planning.
+3. **Design for large changes** — for a new service, scaling work, data-ownership change, or cross-repo architecture, use the `architect` agent or `/design`. For a new data model, tenancy, retention, or database scaling, use `database-architect` or `/db-design`. Record significant decisions as ADRs. Otherwise skip to planning.
 4. **Plan** — state acceptance criteria, affected files, API/data contracts, test plan, and risks. Ask before expanding scope.
 5. **Backend first for contract changes** — update DTOs, endpoint, error shape, and tests; then update the frontend client.
 6. **Test** — unit tests for logic, integration tests for API/database boundaries, E2E for critical flows where configured.
@@ -121,6 +123,7 @@ Run independent reviews in parallel when possible. Do not ask a subagent to redo
 - [ ] REST contract changes are reflected in both frontend and backend.
 - [ ] CORS/auth/error handling verified across the two origins.
 - [ ] Significant architecture decisions have an ADR.
+- [ ] New data models have an access-pattern/index plan and tenant scoping.
 - [ ] CI still passes when commands, env vars, or migrations changed.
 - [ ] No secrets, credentials, or personal data added to source or logs.
 - [ ] Authorization is enforced server-side, not only in the UI.
@@ -137,6 +140,7 @@ Run independent reviews in parallel when possible. Do not ask a subagent to redo
 | `/review` | Review the current changes for correctness and maintainability |
 | `/test` | Add or repair tests and run the relevant suite |
 | `/fix` | Diagnose and fix a build, type, or test failure |
+| `/db-design` | Design a data model, tenancy strategy, lifecycle, or migration |
 | `/db` | Review a Prisma schema, migration, or query |
 | `/ship` | Run the pre-merge quality gate and prepare the commit |
 

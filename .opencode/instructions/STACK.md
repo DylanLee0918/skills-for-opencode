@@ -67,6 +67,7 @@ Run scripts from that repo's root. Do not run `yarn build` in the wrong project 
 - Design logs, metrics, traces, health checks, and alerts with the feature, not after the incident.
 - Record significant decisions in `docs/adr/` with the `architecture-decision-records` skill.
 - Use the `architect` agent and `system-design` skill for new services, scaling, data ownership, or cross-repo architecture.
+- Use the `database-architect` agent and `database-design` skill for domain modeling, tenancy, retention, partitioning, backup/DR, and migration strategy.
 
 The default scale path is: query/index fixes → caching → connection pooling → read replicas → background workers → horizontal API scaling → partitioning/archival → service extraction. Each step needs a measurement and a trigger.
 
@@ -78,6 +79,7 @@ The default scale path is: query/index fixes → caching → connection pooling 
 - **Observability:** load `observability`; structured logs, request IDs, health checks, metrics, traces, and alerts are part of the feature.
 - **Auth:** load `auth`; use HttpOnly cookies or memory-only access tokens, rotate refresh tokens, enforce object-level authorization and tenant scope server-side.
 - **Env:** load `env-config`; validate env at startup, keep secrets server-only, and keep `VITE_API_URL`/CORS aligned.
+- **Data architecture:** load `database-design` or use `/db-design` for domain modeling, tenancy, retention, partitioning, backup/DR, and migration strategy.
 - **Migrations:** expand → backfill → switch → contract. Never edit an applied migration.
 
 ## Frontend Conventions

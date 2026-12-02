@@ -53,7 +53,7 @@ OpenCode runs in one repo at a time. The kit teaches it to:
   instructions/STACK.md  Detailed frontend/backend conventions
   agents/              Specialists the main agent can launch
   skills/              Reference knowledge loaded only when needed
-  commands/            Slash commands such as /design, /plan, /e2e, and /ship
+  commands/            Slash commands such as /design, /db-design, /plan, /e2e, and /ship
 scripts/
   install.mjs          Copies the kit into a project or global config
   validate.mjs         Checks the kit's structure and frontmatter
@@ -95,6 +95,22 @@ Example request:
 
 ```text
 /design Add team invitations with email delivery, role selection, and a 10,000-user growth target. Compare a modular monolith with a separate notification service.
+```
+
+## Database Architecture
+
+Use `/db-design` when the question is the data model itself: a new domain, tenancy, retention, partitioning, backup/DR, or migration strategy.
+
+- `/db-design` routes to the read-only `database-architect` agent.
+- The `database-design` skill covers domain modeling, ERDs, keys, normalization, types, tenancy, access-path indexes, lifecycle, partitioning, backups, privacy, and migrations.
+- `database-reviewer` reviews a concrete schema, migration, index, or query; it hands off design work to `database-architect`.
+- The default is a shared-schema multi-tenant model with `tenant_id`, access-path-driven indexes, and expand → backfill → switch → contract migrations.
+- Partitioning, sharding, RLS, and denormalization require concrete evidence and operational capacity.
+
+Example request:
+
+```text
+/db-design Model organizations, users, projects, and tasks. Use a shared schema with tenant_id, design the indexes from the list/board queries, and plan the migration from the current single-tenant tables.
 ```
 
 ## Testing and Delivery
@@ -398,6 +414,10 @@ Edit `AGENTS.md` and `STACK.md` first. Then update the agent prompts and the ski
 - Putting a server secret in a `VITE_*` variable.
 - Storing long-lived tokens in `localStorage`.
 - Logging passwords, tokens, cookies, or PII.
+- Adding indexes before knowing the queries.
+- Partitioning or sharding without volume evidence.
+- Enforcing tenancy only in the application layer with no cross-tenant test.
+- Denormalizing without a synchronization strategy.
 
 ## Verification
 

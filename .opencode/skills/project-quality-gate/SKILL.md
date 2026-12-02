@@ -121,6 +121,8 @@ yarn prisma generate
 - Schema is valid and formatted.
 - Migration history is clean.
 - Destructive migrations have a staged plan.
+- New data models have a documented access-pattern/index plan and, when significant, an ADR.
+- Tenancy is enforced in every changed query.
 - The generated client is current.
 
 ## Gate 7: Security
